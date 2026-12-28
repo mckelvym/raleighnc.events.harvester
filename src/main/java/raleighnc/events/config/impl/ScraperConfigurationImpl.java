@@ -23,7 +23,7 @@ public final class ScraperConfigurationImpl implements ScraperConfiguration {
     private static final int PAGES_TO_FETCH = 1;
     private static final Duration PAGE_LOAD_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration REQUEST_DELAY = Duration.ofSeconds(1);
-    private static final int RETENTION_DAYS = 7;
+    private static final int RETENTION_DAYS = 90;
     /**
      * Blank: derive the user agent from the browser (see ChromeDriverManager).
      * raleighnc.gov's Cloudflare challenge rejects user agents whose Chrome

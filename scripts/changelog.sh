@@ -111,8 +111,11 @@ else
     # Update version.sh with the new tag
     VERSION_FILE="scripts/version.sh"
     if [ -f "$VERSION_FILE" ]; then
-        echo "export VERSION=$TO_TAG" > "$VERSION_FILE"
-        echo ""  >> "$VERSION_FILE"
+        # Change only the VERSION line; the file also exports IMAGE
+        TEMP_FILE=$(mktemp)
+        sed "s/^export VERSION=.*/export VERSION=$TO_TAG/" "$VERSION_FILE" > "$TEMP_FILE"
+        cat "$TEMP_FILE" > "$VERSION_FILE"
+        rm "$TEMP_FILE"
         echo "Updated $VERSION_FILE to VERSION=$TO_TAG"
     else
         echo "Warning: $VERSION_FILE not found, skipping version update"
