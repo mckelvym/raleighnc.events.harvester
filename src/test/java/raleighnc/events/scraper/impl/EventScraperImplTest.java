@@ -1,6 +1,7 @@
 package raleighnc.events.scraper.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -17,6 +18,7 @@ import raleighnc.events.config.ScraperConfiguration;
 import raleighnc.events.config.impl.ScraperConfigurationImpl;
 import raleighnc.events.domain.EventItem;
 import raleighnc.events.parser.impl.EventParserImpl;
+import raleighnc.events.scraper.ScrapeException;
 import raleighnc.events.webdriver.PageLoader;
 
 class EventScraperImplTest {
@@ -71,10 +73,11 @@ class EventScraperImplTest {
     }
 
     @Test
-    void scrapeEventsReturnsEmptyListWhenListingPageFails() {
+    void scrapeEventsThrowsWhenListingPageFails() {
         when(pageLoader.loadPage(anyString()))
             .thenThrow(new IllegalStateException("Bot challenge did not clear"));
 
-        assertThat(scraper.scrapeEvents(Set.of())).isEmpty();
+        assertThatThrownBy(() -> scraper.scrapeEvents(Set.of()))
+            .isInstanceOf(ScrapeException.class);
     }
 }

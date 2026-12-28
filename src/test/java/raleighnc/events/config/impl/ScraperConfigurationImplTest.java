@@ -33,7 +33,7 @@ class ScraperConfigurationImplTest {
     @Test
     void testGetRetentionDays() {
         assertThat(config.getRetentionDays())
-                .isEqualTo(7);
+                .isEqualTo(90);
     }
 
     @Test

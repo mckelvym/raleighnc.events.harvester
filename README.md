@@ -46,7 +46,7 @@ The application follows a three-phase workflow:
 
 1. Load Existing Feed - Reads the existing RSS file and extracts all GUIDs to avoid duplicates
 2. Scrape News - Uses Selenium to load the first news listing page and builds each item from its teaser (title, date, link, and image). Article pages are not loaded
-3. Generate RSS Feed - Creates a new RSS 2.0 XML document with new news items, imports existing items from the old feed, filters out items older than 7 days, and writes the result to the output file
+3. Generate RSS Feed - Creates a new RSS 2.0 XML document with new news items, imports existing items from the old feed, filters out items older than 90 days, and writes the result to the output file
 
 raleighnc.gov is behind Cloudflare. From the production server, later listing pages and every article page get a bot challenge that never clears, while the first listing page loads normally. That page holds the newest 12 items (several days of news), and the job runs several times a day, so nothing is missed. Teasers have no summary text, so items have no description.
 
@@ -63,7 +63,7 @@ The application uses a modular SOLID design with clear separation of concerns:
 
 ## Configuration
 
-Event retention period: 7 days
+Item retention period: 90 days
 Page load timeout: 10 seconds
 Pages to fetch: 1
 Bot challenge timeout: 30 seconds

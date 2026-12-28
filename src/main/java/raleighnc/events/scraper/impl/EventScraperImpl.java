@@ -16,6 +16,7 @@ import raleighnc.events.config.ScraperConfiguration;
 import raleighnc.events.domain.EventItem;
 import raleighnc.events.parser.EventParser;
 import raleighnc.events.scraper.EventScraper;
+import raleighnc.events.scraper.ScrapeException;
 import raleighnc.events.webdriver.PageLoader;
 
 /**
@@ -60,6 +61,8 @@ public record EventScraperImpl(ScraperConfiguration config,
     private List<String> discoverEventUrls(final Map<String, Element> teaserMap) {
         final int pagesToFetch = config.getPagesToFetch();
 
+        int failedPages = 0;
+        Exception lastFailure = null;
         for (int page = 0; page < pagesToFetch; page++) {
             final String pageUrl = buildPageUrl(page);
             LOG.info("Discovering links on page {}/{}", page + 1, pagesToFetch);
@@ -70,9 +73,15 @@ public record EventScraperImpl(ScraperConfiguration config,
                 final Document listingPage = pageLoader.loadPage(pageUrl);
                 linkDiscoverer.discoverTeasers(listingPage).forEach(teaserMap::putIfAbsent);
             } catch (final Exception e) {
+                failedPages++;
+                lastFailure = e;
                 LOG.warn("Skipping listing page {}/{} ({}): {}", page + 1, pagesToFetch, pageUrl,
                     e.getMessage());
             }
+        }
+
+        if (failedPages > 0 && failedPages == pagesToFetch) {
+            throw new IllegalStateException("No listing page could be loaded", lastFailure);
         }
 
         return new ArrayList<>(teaserMap.keySet());
@@ -148,6 +157,9 @@ public record EventScraperImpl(ScraperConfiguration config,
             final Map<String, Element> teaserMap = new LinkedHashMap<>();
             final List<String> allEventLinks = discoverEventUrls(teaserMap);
             LOG.info("Phase 1 complete: Discovered {} event links", allEventLinks.size());
+            if (allEventLinks.isEmpty()) {
+                LOG.warn("No event links discovered; check the page and its selectors");
+            }
 
             // PHASE 2: Filter to new URLs only
             final List<String> newEventLinks = filterNewUrls(allEventLinks, existingGuids);
@@ -155,12 +167,15 @@ public record EventScraperImpl(ScraperConfiguration config,
 
             // PHASE 3: Parse each event
             final List<EventItem> events = parseEvents(newEventLinks, teaserMap);
+            if (events.isEmpty() && !newEventLinks.isEmpty()) {
+                throw new IllegalStateException(
+                    "None of the " + newEventLinks.size() + " new events could be parsed");
+            }
             LOG.info("Phase 3 complete: Parsed {} events", events.size());
 
             return events;
         } catch (final Exception e) {
-            LOG.error("Unable to parse events", e);
-            return List.of();
+            throw new ScrapeException("Unable to parse events", e);
         }
     }
 }
